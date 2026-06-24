@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Database Viewer — MindCare{% endblock %}
+{% block breadcrumb %}Database Viewer{% endblock %}
+
+{% block extra_css %}
+<style>
+.db-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.db-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.db-stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.db-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+}
+
+.db-stat-icon svg { width: 24px; height: 24px; }
+
+.db-stat-info { flex: 1; }
+.db-stat-value { font-size: 28px; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+.db-stat-label { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+
+.table-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.table-filters {
+    display: flex;
+    gap: 8px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-heading">Database Viewer</h1>
+    <p class="page-desc">System administration view for platform users and institutions.</p>
+</div>
+
+<div class="db-layout">
+    
+    <!-- Stats -->
+    <div class="db-stats">
+        <div class="db-stat-card">
+            <div class="db-stat-icon">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8Zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816ZM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
+            </div>
+            <div class="db-stat-info">
+                <div class="db-stat-value">{{ total_users }}</div>
+                <div class="db-stat-label">Total Users</div>
+            </div>
+        </div>
+        <div class="db-stat-card">
+            <div class="db-stat-icon">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022zM6 8.694 1 10.36V15h5V8.694zM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5V15z"/></svg>
+            </div>
+            <div class="db-stat-info">
+                <div class="db-stat-value">{{ total_institutions }}</div>
+                <div class="db-stat-label">Institutions</div>
+            </div>
+        </div>
+        <div class="db-stat-card">
+            <div class="db-stat-icon">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2zm3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/></svg>
+            </div>
+            <div class="db-stat-info">
+                <div class="db-stat-value">{{ total_admin }}</div>
+                <div class="db-stat-label">System Admins</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Registered Users</span>
+        </div>
+        <div class="table-container" style="border:none; border-radius:0 0 var(--radius-md) var(--radius-md);">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Institution</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in profiles %}
+                    <tr>
+                        <td style="font-weight:500; color:var(--text-primary);">{{ user.user.username }}</td>
+                        <td>{{ user.user.email }}</td>
+                        <td>{{ user.institution.name }}</td>
+                        <td>
+                            {% if user.role == 'admin' %}
+                            <span class="badge badge-danger">Admin</span>
+                            {% elif user.role == 'staff' %}
+                            <span class="badge badge-warning">Staff</span>
+                            {% else %}
+                            <span class="badge badge-success">Student</span>
+                            {% endif %}
+                        </td>
+                        <td style="color:var(--text-muted); font-size:12px;">{{ user.user.date_joined|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; color:var(--text-muted); padding:32px;">No users found in database.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,593 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book a Session — MindCare{% endblock %}
+{% block breadcrumb %}Book Session{% endblock %}
+
+{% block extra_css %}
+<style>
+.session-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.session-type-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 0;
+}
+
+.session-type-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    cursor: pointer;
+    transition: all var(--transition);
+    background: var(--bg-secondary);
+    text-align: left;
+}
+
+.session-type-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.session-type-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.session-type-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.session-type-icon svg { width: 16px; height: 16px; }
+
+.session-type-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.session-type-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.counselor-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    margin-bottom: 8px;
+    background: var(--bg-secondary);
+}
+
+.counselor-row:last-child { margin-bottom: 0; }
+
+.counselor-row:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.counselor-row.selected {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.counselor-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
+.counselor-info { flex: 1; min-width: 0; }
+.counselor-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.counselor-role {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 2px 0;
+}
+
+.counselor-specialties {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.counselor-rating {
+    font-size: 12px;
+    color: var(--warning);
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.time-slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.time-slot {
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.time-slot:hover {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    color: var(--accent);
+}
+
+.time-slot.selected {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
+.time-slot.unavailable {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.booking-summary {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px;
+}
+
+.summary-row:last-child { border-bottom: none; }
+.summary-key { color: var(--text-muted); }
+.summary-val { color: var(--text-primary); font-weight: 500; text-align: right; max-width: 160px; }
+
+.confirmation-view {
+    text-align: center;
+    padding: 48px 24px;
+}
+
+.check-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--success-subtle);
+    border: 2px solid var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+.check-circle svg { width: 24px; height: 24px; color: var(--success); }
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 100%;
+    max-width: 420px;
+    box-shadow: var(--shadow-lg);
+}
+
+input[type="date"] {
+    color-scheme: dark;
+}
+
+@media (max-width: 900px) {
+    .session-layout { grid-template-columns: 1fr; }
+    .booking-summary { position: static; }
+    .session-type-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 500px) {
+    .session-type-grid { grid-template-columns: 1fr; }
+    .time-slots { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-heading">Book a Session</h1>
+    <p class="page-desc">Schedule a confidential session with our approved counselors.</p>
+</div>
+
+{% if upcoming_bookings %}
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-header"><span class="card-title">Your Upcoming Sessions</span></div>
+    <div class="card-body" id="upcomingBookingsContainer">
+        {% for b in upcoming_bookings %}
+        <div class="counselor-row" style="cursor:default;" data-session-id="{{ b.id }}">
+            <div class="counselor-info">
+                <div class="counselor-name">{{ b.counselor.user_profile.user.get_full_name|default:b.counselor.user_profile.user.username }}</div>
+                <div class="counselor-role">{{ b.get_session_type_display }} · {{ b.date }} at {{ b.start_time|time:"g:i A" }}</div>
+            </div>
+            <button class="btn btn-ghost btn-sm cancel-booking-btn" data-session-id="{{ b.id }}">Cancel</button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if not counselors %}
+<div class="alert alert-info" style="margin-bottom:20px;">
+    No approved counselors are available to book right now. Please check back soon, or use the AI Assistant in the meantime.
+</div>
+{% endif %}
+
+<div class="session-layout">
+
+    <!-- Left: Booking Steps -->
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+
+        <!-- Step 1: Session Type -->
+        <div class="card">
+            <div class="card-header">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="width:20px; height:20px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; flex-shrink:0;">1</span>
+                    <span class="card-title">Session Type</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="session-type-grid">
+                    <div class="session-type-card" onclick="selectType('individual', this)">
+                        <div class="session-type-icon" style="background:var(--accent-subtle); color:var(--accent);">
+                            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4z"/></svg>
+                        </div>
+                        <div class="session-type-name">Individual</div>
+                        <div class="session-type-desc">One-on-one with a counselor</div>
+                    </div>
+                    <div class="session-type-card" onclick="selectType('group', this)">
+                        <div class="session-type-icon" style="background:var(--success-subtle); color:var(--success);">
+                            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill-rule="evenodd" d="M5.216 14A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216z"/></svg>
+                        </div>
+                        <div class="session-type-name">Group Session</div>
+                        <div class="session-type-desc">Peer support groups</div>
+                    </div>
+                </div>
+                <p style="font-size:11px; color:var(--text-muted); margin-top:12px;">
+                    In an emergency, contact your local emergency number or campus security immediately. This page is for scheduling non-urgent sessions.
+                </p>
+            </div>
+        </div>
+
+        <!-- Step 2: Choose Counselor -->
+        <div class="card">
+            <div class="card-header">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="width:20px; height:20px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; flex-shrink:0;">2</span>
+                    <span class="card-title">Choose Your Counselor</span>
+                </div>
+            </div>
+            <div class="card-body" id="counselorList">
+                {% for c in counselors %}
+                <div class="counselor-row" onclick="selectCounselor({{ c.id }}, '{{ c.user_profile.user.get_full_name|default:c.user_profile.user.username|escapejs }}', this)" data-counselor-id="{{ c.id }}">
+                    <div class="counselor-avatar">{{ c.user_profile.user.get_full_name|default:c.user_profile.user.username|slice:":2"|upper }}</div>
+                    <div class="counselor-info">
+                        <div class="counselor-name">{{ c.user_profile.user.get_full_name|default:c.user_profile.user.username }}</div>
+                        <div class="counselor-role">{{ c.title|default:"Counselor" }}</div>
+                        <div class="counselor-specialties">{{ c.specialties|default:"General counseling" }}</div>
+                    </div>
+                    {% if c.average_rating %}<div class="counselor-rating">★ {{ c.average_rating }}</div>{% endif %}
+                </div>
+                {% empty %}
+                <div class="empty-state"><p>No counselors available yet.</p></div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Step 3: Date & Time -->
+        <div class="card">
+            <div class="card-header">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="width:20px; height:20px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; flex-shrink:0;">3</span>
+                    <span class="card-title">Date & Time</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p id="dateTimeHint" style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Select a counselor above to see their open slots.</p>
+                <div class="form-group" style="margin-bottom:16px; display:none;" id="dateFieldGroup">
+                    <label class="form-label">Date</label>
+                    <select class="form-select" id="sessionDateSelect" onchange="renderTimeSlotsForSelectedDate()"></select>
+                </div>
+                <label class="form-label" style="margin-bottom:8px; display:block;" id="slotsLabel"></label>
+                <div class="time-slots" id="timeSlotsContainer"></div>
+            </div>
+        </div>
+
+        <!-- Step 4: Notes -->
+        <div class="card">
+            <div class="card-header">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="width:20px; height:20px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; flex-shrink:0;">4</span>
+                    <span class="card-title">Additional Notes</span>
+                    <span class="badge badge-default">Optional</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <textarea class="form-textarea" id="sessionNotes" placeholder="Share anything you'd like your counselor to know beforehand..." style="min-height:80px;"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Booking Summary -->
+    <div class="booking-summary">
+        <div class="card-header">
+            <span class="card-title">Booking Summary</span>
+        </div>
+        <div class="card-body" id="summaryContent">
+            <div class="summary-row">
+                <span class="summary-key">Session Type</span>
+                <span class="summary-val" id="sumType">Not selected</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">Counselor</span>
+                <span class="summary-val" id="sumCounselor">Not selected</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">Date</span>
+                <span class="summary-val" id="sumDate">Not selected</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">Time</span>
+                <span class="summary-val" id="sumTime">Not selected</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-key">Duration</span>
+                <span class="summary-val" id="sumDuration">50 minutes</span>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div id="bookingError" class="alert alert-danger" style="display:none; font-size:12px; padding:10px; margin-bottom:12px;"></div>
+            <button class="btn btn-primary" style="width:100%;" onclick="confirmBooking()" id="confirmBtn">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5z"/></svg>
+                Confirm Booking
+            </button>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:8px; text-align:center;">Your slot is held as soon as you confirm.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+        <div class="confirmation-view">
+            <div class="check-circle">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
+            </div>
+            <h3 style="font-size:18px; font-weight:700; color:var(--text-primary); margin-bottom:8px;">Session Booked!</h3>
+            <p style="font-size:13px; color:var(--text-secondary); margin-bottom:20px;" id="confirmMsg">Your session has been booked successfully.</p>
+            <div style="background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:20px; text-align:left;">
+                <div class="summary-row" style="padding:6px 0;"><span class="summary-key">Counselor</span><span class="summary-val" id="confCounselor">—</span></div>
+                <div class="summary-row" style="padding:6px 0;"><span class="summary-key">Date</span><span class="summary-val" id="confDate">—</span></div>
+                <div class="summary-row" style="padding:6px 0; border-bottom:none;"><span class="summary-key">Time</span><span class="summary-val" id="confTime">—</span></div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;" onclick="closeConfirmModal()">Done</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let booking = { type: null, counselorId: null, counselorName: null, slotId: null, date: null, time: null };
+let slotsByDate = {};
+
+function getCookie(name) {
+    const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+    return v ? v.pop() : '';
+}
+
+function selectType(type, el) {
+    document.querySelectorAll('.session-type-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    booking.type = type;
+    updateSummary();
+}
+
+async function selectCounselor(counselorId, name, el) {
+    document.querySelectorAll('.counselor-row').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    booking.counselorId = counselorId;
+    booking.counselorName = name;
+    booking.slotId = null;
+    booking.date = null;
+    booking.time = null;
+    updateSummary();
+
+    document.getElementById('dateTimeHint').textContent = 'Loading available slots...';
+    document.getElementById('timeSlotsContainer').innerHTML = '';
+    document.getElementById('dateFieldGroup').style.display = 'none';
+
+    try {
+        const resp = await fetch(`/book-session/${counselorId}/slots/`);
+        const data = await resp.json();
+        if (!data.success) throw new Error(data.error || 'Could not load slots');
+
+        slotsByDate = data.slots_by_date || {};
+        const dates = Object.keys(slotsByDate).sort();
+
+        if (dates.length === 0) {
+            document.getElementById('dateTimeHint').textContent = 'This counselor has no open slots in the next 14 days.';
+            return;
+        }
+
+        document.getElementById('dateTimeHint').textContent = '';
+        const select = document.getElementById('sessionDateSelect');
+        select.innerHTML = dates.map(d => {
+            const label = new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+            return `<option value="${d}">${label}</option>`;
+        }).join('');
+        document.getElementById('dateFieldGroup').style.display = '';
+        renderTimeSlotsForSelectedDate();
+    } catch (err) {
+        document.getElementById('dateTimeHint').textContent = 'Could not load this counselor\'s availability. Please try another counselor.';
+    }
+}
+
+function renderTimeSlotsForSelectedDate() {
+    const date = document.getElementById('sessionDateSelect').value;
+    const slots = slotsByDate[date] || [];
+    const container = document.getElementById('timeSlotsContainer');
+    document.getElementById('slotsLabel').textContent = slots.length ? 'Available Slots' : '';
+
+    if (slots.length === 0) {
+        container.innerHTML = '<p style="font-size:12px; color:var(--text-muted);">No open slots on this date.</p>';
+        return;
+    }
+
+    container.innerHTML = slots.map(s =>
+        `<div class="time-slot" data-slot-id="${s.id}" onclick="selectSlot(${s.id}, '${s.time}', '${date}', this)">${s.time}</div>`
+    ).join('');
+    booking.slotId = null;
+    booking.time = null;
+    updateSummary();
+}
+
+function selectSlot(slotId, time, date, el) {
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    booking.slotId = slotId;
+    booking.time = time;
+    booking.date = date;
+    updateSummary();
+}
+
+function updateSummary() {
+    const typeLabel = booking.type ? (booking.type.charAt(0).toUpperCase() + booking.type.slice(1)) : null;
+    const dateLabel = booking.date ? new Date(booking.date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : null;
+
+    document.getElementById('sumType').textContent = typeLabel || 'Not selected';
+    document.getElementById('sumCounselor').textContent = booking.counselorName || 'Not selected';
+    document.getElementById('sumDate').textContent = dateLabel || 'Not selected';
+    document.getElementById('sumTime').textContent = booking.time || 'Not selected';
+}
+
+async function confirmBooking() {
+    const errorDiv = document.getElementById('bookingError');
+    errorDiv.style.display = 'none';
+
+    if (!booking.type || !booking.slotId) {
+        errorDiv.textContent = 'Please select a session type, counselor, and time slot before confirming.';
+        errorDiv.style.display = 'block';
+        return;
+    }
+
+    const btn = document.getElementById('confirmBtn');
+    btn.disabled = true;
+
+    try {
+        const resp = await fetch("{% url 'create_booking_api' %}", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({
+                slot_id: booking.slotId,
+                session_type: booking.type,
+                notes: document.getElementById('sessionNotes').value
+            })
+        });
+        const data = await resp.json();
+
+        if (!data.success) {
+            errorDiv.textContent = data.error || 'Could not complete booking.';
+            errorDiv.style.display = 'block';
+            btn.disabled = false;
+            return;
+        }
+
+        document.getElementById('confCounselor').textContent = data.booking.counselor;
+        document.getElementById('confDate').textContent = data.booking.date;
+        document.getElementById('confTime').textContent = data.booking.time;
+        document.getElementById('confirmMsg').textContent = data.message;
+        document.getElementById('confirmModal').classList.add('open');
+    } catch (err) {
+        errorDiv.textContent = 'Network error. Please try again.';
+        errorDiv.style.display = 'block';
+        btn.disabled = false;
+    }
+}
+
+function closeConfirmModal() {
+    window.location.reload();
+}
+
+document.querySelectorAll('.cancel-booking-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        if (!confirm('Cancel this session?')) return;
+        const sessionId = this.dataset.sessionId;
+        const resp = await fetch(`/api/cancel-session/${sessionId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+        const data = await resp.json();
+        if (data.success) window.location.reload();
+        else alert(data.error || 'Could not cancel session.');
+    });
+});
+</script>
+{% endblock %}

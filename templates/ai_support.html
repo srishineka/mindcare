@@ -1,0 +1,674 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Assistant — MindCare{% endblock %}
+{% block breadcrumb %}AI Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+.ai-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr 280px;
+    gap: 0;
+    height: calc(100vh - var(--header-height) - 48px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--bg-card);
+}
+
+/* History sidebar */
+.ai-history {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-secondary);
+    min-height: 0;
+    min-width: 0;
+}
+
+.ai-history-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.ai-history-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.conv-list { flex: 1; overflow-y: auto; padding: 8px; }
+.conv-item {
+    padding: 10px 10px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background var(--transition);
+    margin-bottom: 2px;
+}
+.conv-item:hover { background: var(--bg-hover); }
+.conv-item.active { background: var(--accent-subtle); }
+
+.conv-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.conv-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Chat area */
+.ai-chat {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+    min-width: 0;
+}
+
+.ai-chat-header {
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-secondary);
+}
+
+.language-selector {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+}
+
+.ai-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.message {
+    display: flex;
+    gap: 12px;
+    max-width: 80%;
+}
+
+.message.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.message.ai .message-avatar {
+    background: var(--accent-subtle);
+    color: var(--accent);
+    border: 1px solid rgba(59,130,246,0.2);
+}
+
+.message.user .message-avatar {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+.message-body { flex: 1; min-width: 0; }
+
+.message-content {
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.message.ai .message-content {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-top-left-radius: 4px;
+}
+
+.message.user .message-content {
+    background: var(--accent);
+    color: #fff;
+    border-top-right-radius: 4px;
+}
+
+.message-content p { margin-bottom: 8px; }
+.message-content p:last-child { margin-bottom: 0; }
+.message-content ul { padding-left: 16px; margin: 6px 0; }
+.message-content li { margin-bottom: 4px; }
+.message-content strong { font-weight: 600; }
+
+.message-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-align: right;
+}
+
+.message.ai .message-time { text-align: left; }
+
+/* Typing indicator */
+.typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px;
+    align-items: center;
+}
+
+.typing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    animation: typing 1.2s infinite;
+}
+
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* Input area */
+.ai-input-area {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-card);
+}
+
+.ai-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.ai-textarea {
+    flex: 1;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    resize: none;
+    min-height: 40px;
+    max-height: 120px;
+    line-height: 1.5;
+    transition: border-color var(--transition);
+}
+
+.ai-textarea:focus { border-color: var(--accent); }
+.ai-textarea::placeholder { color: var(--text-muted); }
+
+.ai-send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background var(--transition);
+    flex-shrink: 0;
+}
+
+.ai-send-btn:hover { background: var(--accent-hover); }
+.ai-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ai-send-btn svg { width: 14px; height: 14px; fill: #fff; }
+
+/* Right insights panel */
+.ai-insights {
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-secondary);
+    min-height: 0;
+    min-width: 0;
+}
+
+.ai-insights-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.insights-body { padding: 12px; flex: 1; overflow-y: auto; }
+
+.prompt-chip {
+    padding: 8px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all var(--transition);
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+}
+
+.prompt-chip:hover {
+    background: var(--accent-subtle);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.insight-item {
+    padding: 10px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+}
+
+.insight-item-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+.insight-item-value { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+
+/* Welcome message */
+.welcome-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    padding: 40px;
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.welcome-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--accent-subtle);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.welcome-icon svg { width: 24px; height: 24px; color: var(--accent); }
+
+@media (max-width: 1100px) {
+    .ai-insights { display: none; }
+    .ai-layout { grid-template-columns: 220px 1fr; }
+}
+
+@media (max-width: 700px) {
+    .ai-history { display: none; }
+    .ai-layout { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ai-layout">
+
+    <!-- Conversation History Sidebar -->
+    <div class="ai-history">
+        <div class="ai-history-header">
+            <span class="ai-history-title">Conversations</span>
+            <button class="btn btn-ghost btn-sm" onclick="newConversation()" title="New chat" style="padding:4px; width:24px; height:24px;">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
+            </button>
+        </div>
+        <div class="conv-list" id="convList">
+            <div class="conv-item active">
+                <div class="conv-title">New Conversation</div>
+                <div class="conv-time">Just now</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat -->
+    <div class="ai-chat">
+        <div class="ai-chat-header">
+            <div style="font-size:14px; font-weight:600;" id="chatHeaderTitle">MindCare AI</div>
+            <select class="language-selector" id="languageSelector" onchange="changeLanguage()">
+                <option value="en">English</option>
+                <option value="hi">Hindi (हिंदी)</option>
+            </select>
+        </div>
+        <div class="ai-chat-messages" id="chatMessages">
+            <div class="welcome-message" id="welcomeMsg">
+                <div class="welcome-icon">
+                    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5ZM3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.58 26.58 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a1.001 1.001 0 0 1-.965.995 28.926 28.926 0 0 1-3.497.023.5.5 0 0 1-.044 0l-.108.5H9a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-1 0V11h-.5a.5.5 0 0 1-.5-.5l-.108-.5a28.927 28.927 0 0 1-3.497-.023A1.001 1.001 0 0 1 3 9.219V8.062Z"/></svg>
+                </div>
+                <h3 style="font-size:16px; font-weight:700; color:var(--text-primary); margin-bottom:8px;" id="welcomeTitle">MindCare AI Assistant</h3>
+                <p style="font-size:13px; color:var(--text-secondary); max-width:280px; line-height:1.6;" id="welcomeText">I'm here to support your mental wellness journey. Share what's on your mind.</p>
+            </div>
+        </div>
+        <div class="ai-input-area">
+            <div class="ai-input-row">
+                <textarea class="ai-textarea" id="chatInput" placeholder="Share what's on your mind..." rows="1"
+                    onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+                <button class="ai-send-btn" id="sendBtn" onclick="sendMessage()">
+                    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576 6.636 10.07Zm6.787-8.201L1.591 6.602l4.339 2.76 7.494-7.493Z"/></svg>
+                </button>
+            </div>
+            <p style="font-size:11px; color:var(--text-muted); margin-top:8px; text-align:center;" id="disclaimerText">MindCare AI provides emotional support and is not a replacement for professional therapy.</p>
+        </div>
+    </div>
+
+    <!-- Right Insights Panel -->
+    <div class="ai-insights">
+        <div class="ai-insights-header" id="suggestedHeader">Suggested Prompts</div>
+        <div class="insights-body" id="suggestedPromptsContainer">
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.05em;" id="tryAskingText">Try asking</p>
+            
+            <div id="promptChips">
+                <!-- Rendered dynamically based on language -->
+            </div>
+
+            <div class="divider" style="margin: 16px 0;"></div>
+
+            <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px; font-weight:500; text-transform:uppercase; letter-spacing:0.05em;" id="featuresHeader">Platform Features</p>
+
+            <div class="insight-item">
+                <div class="insight-item-label" id="moodTrackerLbl">Mood Tracker</div>
+                <div class="insight-item-value">
+                    <a href="{% url 'mood_tracker' %}" style="color:var(--accent); font-size:12px;" id="moodTrackerLink">Log your mood →</a>
+                </div>
+            </div>
+            <div class="insight-item">
+                <div class="insight-item-label" id="bookSessionLbl">Book a Session</div>
+                <div class="insight-item-value">
+                    <a href="{% url 'book_session' %}" style="color:var(--accent); font-size:12px;" id="bookSessionLink">With a counselor →</a>
+                </div>
+            </div>
+            <div class="insight-item">
+                <div class="insight-item-label" id="resourcesLbl">Resources</div>
+                <div class="insight-item-value">
+                    <a href="{% url 'resources' %}" style="color:var(--accent); font-size:12px;" id="resourcesLink">Browse library →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const UI_CONTENT = {
+    en: {
+        chatHeaderTitle: "MindCare AI",
+        welcomeTitle: "MindCare AI Assistant",
+        welcomeText: "I'm here to support your mental wellness journey. Share what's on your mind.",
+        placeholder: "Share what's on your mind...",
+        disclaimerText: "MindCare AI provides emotional support and is not a replacement for professional therapy.",
+        suggestedHeader: "Suggested Prompts",
+        tryAskingText: "Try asking",
+        featuresHeader: "Platform Features",
+        moodTrackerLbl: "Mood Tracker",
+        moodTrackerLink: "Log your mood →",
+        bookSessionLbl: "Book a Session",
+        bookSessionLink: "With a counselor →",
+        resourcesLbl: "Resources",
+        resourcesLink: "Browse library →",
+        suggestions: [
+            "I've been feeling anxious lately",
+            "How can I manage academic stress?",
+            "I'm having trouble sleeping",
+            "I feel lonely and isolated",
+            "Help me with breathing exercises",
+            "What are good coping strategies?"
+        ]
+    },
+    hi: {
+        chatHeaderTitle: "माइंडकेयर AI",
+        welcomeTitle: "माइंडकेयर AI सहायक",
+        welcomeText: "मैं आपकी मानसिक स्वास्थ्य यात्रा में आपका समर्थन करने के लिए यहाँ हूँ। आपके मन में क्या है, साझा करें।",
+        placeholder: "आपके मन में क्या है साझा करें...",
+        disclaimerText: "माइंडकेयर AI भावनात्मक समर्थन प्रदान करता है और पेशेवर चिकित्सा का विकल्प नहीं है।",
+        suggestedHeader: "सुझाए गए संकेत",
+        tryAskingText: "यह पूछने का प्रयास करें",
+        featuresHeader: "प्लेटफ़ॉर्म सुविधाएँ",
+        moodTrackerLbl: "मूड ट्रैकर",
+        moodTrackerLink: "अपना मूड लॉग करें →",
+        bookSessionLbl: "सत्र बुक करें",
+        bookSessionLink: "काउंसलर के साथ →",
+        resourcesLbl: "संसाधन",
+        resourcesLink: "लाइब्रेरी ब्राउज़ करें →",
+        suggestions: [
+            "मुझे हाल ही में चिंता महसूस हो रही है",
+            "मैं शैक्षणिक तनाव का प्रबंधन कैसे कर सकता हूँ?",
+            "मुझे सोने में परेशानी हो रही है",
+            "मैं अकेला और अलग-थलग महसूस कर रहा हूँ",
+            "साँस लेने के व्यायाम में मेरी मदद करें",
+            "अच्छी मुकाबला करने की रणनीतियाँ क्या हैं?"
+        ]
+    }
+};
+
+let currentLanguage = 'en';
+let chatHistory = [];
+let isLoading = false;
+
+function changeLanguage() {
+    currentLanguage = document.getElementById('languageSelector').value;
+    const c = UI_CONTENT[currentLanguage];
+    
+    document.getElementById('chatHeaderTitle').textContent = c.chatHeaderTitle;
+    document.getElementById('welcomeTitle').textContent = c.welcomeTitle;
+    document.getElementById('welcomeText').textContent = c.welcomeText;
+    document.getElementById('chatInput').placeholder = c.placeholder;
+    document.getElementById('disclaimerText').textContent = c.disclaimerText;
+    document.getElementById('suggestedHeader').textContent = c.suggestedHeader;
+    document.getElementById('tryAskingText').textContent = c.tryAskingText;
+    document.getElementById('featuresHeader').textContent = c.featuresHeader;
+    document.getElementById('moodTrackerLbl').textContent = c.moodTrackerLbl;
+    document.getElementById('moodTrackerLink').textContent = c.moodTrackerLink;
+    document.getElementById('bookSessionLbl').textContent = c.bookSessionLbl;
+    document.getElementById('bookSessionLink').textContent = c.bookSessionLink;
+    document.getElementById('resourcesLbl').textContent = c.resourcesLbl;
+    document.getElementById('resourcesLink').textContent = c.resourcesLink;
+    
+    const chipsHTML = c.suggestions.map(s => `<button class="prompt-chip" onclick="usePrompt(this.textContent)">${s}</button>`).join('');
+    document.getElementById('promptChips').innerHTML = chipsHTML;
+}
+
+function parseMarkdown(text) {
+    if (!text) return '';
+    let html = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    html = html.replace(/^[•\-]\s+(.*)$/gm, '<li>$1</li>');
+    html = html.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
+    html = html.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
+    if (!html.startsWith('<p>') && !html.startsWith('<ul>')) html = '<p>' + html + '</p>';
+    return html;
+}
+
+function addMessage(content, sender) {
+    const container = document.getElementById('chatMessages');
+    const welcome = document.getElementById('welcomeMsg');
+    if (welcome) welcome.remove();
+
+    const msg = document.createElement('div');
+    msg.className = `message ${sender}`;
+
+    const avatarText = sender === 'ai' ? 'AI' : 'You';
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+    msg.innerHTML = `
+        <div class="message-avatar">${avatarText}</div>
+        <div class="message-body">
+            <div class="message-content"></div>
+            <div class="message-time">${timeStr}</div>
+        </div>`;
+
+    const contentEl = msg.querySelector('.message-content');
+    if (sender === 'ai') {
+        contentEl.innerHTML = parseMarkdown(content);
+    } else {
+        contentEl.textContent = content;
+    }
+
+    container.appendChild(msg);
+    container.scrollTop = container.scrollHeight;
+    chatHistory.push({ sender, content, timestamp: new Date().toISOString() });
+}
+
+function showTyping() {
+    const container = document.getElementById('chatMessages');
+    const typing = document.createElement('div');
+    typing.className = 'message ai';
+    typing.id = 'typingIndicator';
+    typing.innerHTML = `
+        <div class="message-avatar">AI</div>
+        <div class="message-body">
+            <div class="message-content" style="padding:10px 14px;">
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>`;
+    container.appendChild(typing);
+    container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+    const t = document.getElementById('typingIndicator');
+    if (t) t.remove();
+}
+
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    let msg = input.value.trim();
+    if (!msg || isLoading) return;
+
+    isLoading = true;
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+
+    // Optional prefix if language is Hindi to instruct Gemini to respond in Hindi
+    let promptToSend = msg;
+    if (currentLanguage === 'hi') {
+        promptToSend = `(Please respond in Hindi) ` + msg;
+    }
+
+    addMessage(msg, 'user');
+    showTyping();
+
+    try {
+        const resp = await fetch('/api/gemini-chat/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+            body: JSON.stringify({ message: promptToSend, conversation_history: chatHistory })
+        });
+        const data = await resp.json();
+        removeTyping();
+        if (data.success) {
+            addMessage(data.response, 'ai');
+            if (data.crisis_detected) {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-danger';
+                alert.style.margin = '0 24px';
+                alert.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073a.147.147 0 0 1 .054-.057z"/></svg><span>If you are in immediate danger, please call emergency services (112) or campus security.</span>';
+                document.getElementById('chatMessages').appendChild(alert);
+            }
+        } else {
+            addMessage("I'm having trouble responding right now. Please try again or contact campus counseling.", 'ai');
+        }
+    } catch(e) {
+        removeTyping();
+        addMessage("Network error. Please check your connection and try again.", 'ai');
+    }
+
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+}
+
+function handleChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function usePrompt(text) {
+    document.getElementById('chatInput').value = text;
+    document.getElementById('chatInput').focus();
+}
+
+function newConversation() {
+    chatHistory = [];
+    document.getElementById('chatMessages').innerHTML = '';
+    const welcome = document.createElement('div');
+    welcome.id = 'welcomeMsg';
+    welcome.className = 'welcome-message';
+    welcome.innerHTML = `
+        <div class="welcome-icon">
+            <svg viewBox="0 0 16 16" fill="currentColor" style="width:24px;height:24px;color:var(--accent)"><path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5ZM3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.58 26.58 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a1.001 1.001 0 0 1-.965.995 28.926 28.926 0 0 1-3.497.023.5.5 0 0 1-.044 0l-.108.5H9a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-1 0V11h-.5a.5.5 0 0 1-.5-.5l-.108-.5a28.927 28.927 0 0 1-3.497-.023A1.001 1.001 0 0 1 3 9.219V8.062Z"/></svg>
+        </div>
+        <h3 style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:8px;" id="welcomeTitle">${UI_CONTENT[currentLanguage].welcomeTitle}</h3>
+        <p style="font-size:13px;color:var(--text-secondary);max-width:280px;line-height:1.6;" id="welcomeText">${UI_CONTENT[currentLanguage].welcomeText}</p>`;
+    document.getElementById('chatMessages').appendChild(welcome);
+}
+
+function getCookie(name) {
+    let v = null;
+    document.cookie.split(';').forEach(c => {
+        c = c.trim();
+        if (c.startsWith(name + '=')) v = decodeURIComponent(c.substring(name.length + 1));
+    });
+    return v;
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    changeLanguage();
+});
+</script>
+{% endblock %}

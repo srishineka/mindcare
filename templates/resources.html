@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resources — MindCare{% endblock %}
+{% block breadcrumb %}Resources{% endblock %}
+
+{% block extra_css %}
+<style>
+.resources-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.search-bar {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 12px;
+    height: 36px;
+    transition: border-color var(--transition);
+}
+
+.search-bar:focus-within { border-color: var(--accent); }
+.search-bar svg { width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0; }
+.search-bar input { background: none; border: none; outline: none; color: var(--text-primary); font-size: 13px; width: 100%; font-family: inherit; }
+.search-bar input::placeholder { color: var(--text-muted); }
+
+.resource-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    transition: border-color var(--transition), transform var(--transition);
+    cursor: pointer;
+}
+
+.resource-card:hover {
+    border-color: #3A4A5C;
+    transform: translateY(-1px);
+}
+
+.resource-type {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.resource-type svg { width: 12px; height: 12px; }
+
+.resource-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+    line-height: 1.3;
+}
+
+.resource-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+.resource-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.resource-read-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.resource-read-time svg { width: 11px; height: 11px; }
+
+.featured-card {
+    background: var(--bg-card);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.featured-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--accent-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.featured-icon svg { width: 22px; height: 22px; color: var(--accent); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-heading">Resources</h1>
+    <p class="page-desc">Curated mental health resources, guides, and coping strategies.</p>
+</div>
+
+{% if detail_view %}
+{% with resource=resources.0 %}
+<div class="featured-card">
+    <div class="featured-icon">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"/></svg>
+    </div>
+    <div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="badge badge-accent">{{ resource.get_category_display }}</span>
+        </div>
+        <div class="resource-title">{{ resource.title }}</div>
+        <div class="resource-desc" style="white-space:pre-line;">{{ resource.body|default:resource.description }}</div>
+        {% if resource.url %}<a href="{{ resource.url }}" target="_blank" class="btn btn-primary btn-sm">Open Link →</a>{% endif %}
+        <a href="{% url 'resources' %}" class="btn btn-ghost btn-sm">← Back to all resources</a>
+    </div>
+</div>
+{% endwith %}
+{% else %}
+
+<!-- Search & Filter -->
+<div class="resources-header-bar">
+    <div class="search-bar">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
+        <input type="text" id="resourceSearch" placeholder="Search resources..." oninput="filterResources()">
+    </div>
+    <div class="tabs" style="margin-bottom:0; border-bottom:none; gap:4px;">
+        <a href="{% url 'resources' %}" class="tab {% if not selected_category %}active{% endif %}">All</a>
+        {% for value, label in categories %}
+        <a href="{% url 'resources' %}?category={{ value }}" class="tab {% if selected_category == value %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Resource Grid -->
+<div class="grid-3" id="resourceGrid">
+    {% for r in resources %}
+    <a href="{% url 'resource_detail' r.id %}" class="resource-card" style="text-decoration:none; display:block;" data-title="{{ r.title|lower }}" data-desc="{{ r.description|lower }}">
+        <div class="resource-type">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828z"/></svg>
+            <span class="badge badge-accent">{{ r.get_category_display }}</span>
+        </div>
+        <div class="resource-title">{{ r.title }}</div>
+        <div class="resource-desc">{{ r.description }}</div>
+        <div class="resource-footer">
+            <div class="resource-read-time">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg>
+                {{ r.view_count }} views
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="empty-state" style="padding:48px;grid-column:span 3;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828z"/></svg>
+        <p>No resources found{% if selected_category %} in this category{% endif %}.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterResources() {
+    const query = document.getElementById('resourceSearch').value.toLowerCase();
+    document.querySelectorAll('#resourceGrid [data-title]').forEach(card => {
+        const matches = card.dataset.title.includes(query) || card.dataset.desc.includes(query);
+        card.style.display = matches ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}
