@@ -25,17 +25,17 @@ DEBUG=True
     try:
         with open('.env', 'w') as f:
             f.write(env_content)
-        print("✅ Created .env file template")
-        print("📝 Please edit .env file with your actual Supabase credentials")
+        print(" Created .env file template")
+        print(" Please edit .env file with your actual Supabase credentials")
         return True
     except Exception as e:
-        print(f"❌ Error creating .env file: {e}")
+        print(f" Error creating .env file: {e}")
         return False
 
 def show_supabase_setup_instructions():
     """Show instructions for setting up Supabase"""
     print("\n" + "="*60)
-    print("🔧 SUPABASE SETUP INSTRUCTIONS")
+    print(" SUPABASE SETUP INSTRUCTIONS")
     print("="*60)
     print("\n1. Go to https://supabase.com and sign in")
     print("2. Create a new project or select existing project")
@@ -50,9 +50,9 @@ def show_supabase_setup_instructions():
     print("\n" + "="*60)
 
 if __name__ == "__main__":
-    print("🚀 Setting up Supabase environment configuration...")
+    print(" Setting up Supabase environment configuration...")
     
     if create_env_file():
         show_supabase_setup_instructions()
     else:
-        print("❌ Failed to create .env file")
+        print(" Failed to create .env file")

@@ -2,7 +2,7 @@
 
 A comprehensive Django-based web application designed to provide mental health support, resources, and community features for students and institutions.
 
-## 🌟 Features
+##  Features
 
 ### Core Features
 - **AI-Powered Chatbot**: Integrated with Google Gemini AI for empathetic mental health support
@@ -18,14 +18,14 @@ A comprehensive Django-based web application designed to provide mental health s
 - **Crisis Management**: Real-time crisis detection and response
 - **Platform Usage Analytics**: Detailed usage statistics and trends
 
-## 🎨 Design
+##  Design
 
 - **Modern UI**: Clean, responsive design with warm yellow/gold theme
 - **Glassmorphism Effects**: Beautiful translucent UI elements
 - **Mobile-First**: Fully responsive across all devices
 - **Accessibility**: WCAG compliant with proper ARIA labels
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 ### Backend
 - **Django 4.2+**: Python web framework
@@ -44,7 +44,7 @@ A comprehensive Django-based web application designed to provide mental health s
 - **Python Virtual Environment**: Isolated dependencies
 - **Django Management Commands**: Custom admin tools
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### Prerequisites
 - Python 3.8+
@@ -101,7 +101,7 @@ A comprehensive Django-based web application designed to provide mental health s
      - **Student**: `demo@test.com` / `demo123`
      - **Admin**: `admin@test.com` / `admin123`
 
-## 🔧 Configuration
+##  Configuration
 
 ### Environment Variables
 Create a `.env` file in the project root:
@@ -130,7 +130,7 @@ SUPABASE_KEY=your-supabase-key
 2. Add credentials to `.env` file
 3. Run database setup: `python supabase_setup.sql`
 
-## 📱 Usage
+##  Usage
 
 ### For Students
 1. **Login** with student credentials
@@ -151,7 +151,7 @@ SUPABASE_KEY=your-supabase-key
    - Generate reports
    - Crisis management tools
 
-## 🧪 Testing
+##  Testing
 
 ### Manual Testing
 Follow the comprehensive testing guide in `MANUAL_TESTING_CHECKLIST.md`
@@ -168,7 +168,7 @@ python test_gemini_integration.py
 python test_api_endpoint.py
 ```
 
-## 📊 Analytics Dashboard
+##  Analytics Dashboard
 
 The admin analytics dashboard provides:
 - **User Engagement**: Active users, session duration, feature usage
@@ -176,7 +176,7 @@ The admin analytics dashboard provides:
 - **Crisis Management**: Crisis detection, response times
 - **Platform Performance**: Load times, error rates, user satisfaction
 
-## 🔒 Security Features
+##  Security Features
 
 - **Role-based Access Control**: Student and Admin roles
 - **CSRF Protection**: Django's built-in CSRF protection
@@ -184,7 +184,7 @@ The admin analytics dashboard provides:
 - **Crisis Detection**: AI-powered crisis keyword detection
 - **Secure Authentication**: Django's authentication system
 
-## 🤝 Contributing
+##  Contributing
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
@@ -192,11 +192,11 @@ The admin analytics dashboard provides:
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## 📝 License
+##  License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🆘 Support
+##  Support
 
 ### Documentation
 - `GEMINI_SETUP_GUIDE.md` - AI integration setup
@@ -213,7 +213,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### Contact
 For support or questions, please open an issue on GitHub.
 
-## 🎯 Roadmap
+##  Roadmap
 
 - [ ] Mobile app development
 - [ ] Advanced AI features
@@ -223,7 +223,7 @@ For support or questions, please open an issue on GitHub.
 - [ ] Real-time notifications
 - [ ] Video counseling integration
 
-## 🙏 Acknowledgments
+##  Acknowledgments
 
 - Google Gemini AI for mental health support
 - Django community for the excellent framework
@@ -232,4 +232,4 @@ For support or questions, please open an issue on GitHub.
 
 ---
 
-**Made with ❤️ for mental health awareness and support**
+**Made with  for mental health awareness and support**

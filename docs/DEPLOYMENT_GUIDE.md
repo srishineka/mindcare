@@ -1,8 +1,8 @@
-# 🚀 MindCare Platform Deployment Guide
+#  MindCare Platform Deployment Guide
 
 This guide will help you deploy your MindCare Mental Health Platform to various hosting services.
 
-## 🌟 Recommended Deployment Options
+##  Recommended Deployment Options
 
 ### 1. Railway (Easiest - Recommended)
 
@@ -75,7 +75,7 @@ Vercel is great for static sites and serverless functions.
 3. **Deploy**: `vercel`
 4. **Configure**: Follow the prompts
 
-## 🔧 Pre-Deployment Checklist
+##  Pre-Deployment Checklist
 
 ### 1. Update Requirements
 Make sure your `requirements.txt` includes all necessary packages:
@@ -114,7 +114,7 @@ python manage.py makemigrations
 python manage.py migrate
 ```
 
-## 🚀 Quick Deploy Commands
+##  Quick Deploy Commands
 
 ### For Railway:
 ```bash
@@ -151,7 +151,7 @@ git push origin main
 # Then deploy via Render dashboard
 ```
 
-## 🔒 Security Considerations
+##  Security Considerations
 
 ### 1. Environment Variables
 - Never commit `.env` files
@@ -169,7 +169,7 @@ git push origin main
 - Enable compression
 - Set proper cache headers
 
-## 📊 Monitoring & Maintenance
+##  Monitoring & Maintenance
 
 ### 1. Logging
 - Set up proper logging configuration
@@ -186,7 +186,7 @@ git push origin main
 - Security patches
 - Feature updates
 
-## 🆘 Troubleshooting
+##  Troubleshooting
 
 ### Common Issues:
 
@@ -210,7 +210,7 @@ git push origin main
    - Verify migration files
    - Run migrations manually
 
-## 📞 Support
+##  Support
 
 If you encounter issues:
 1. Check the platform's documentation
@@ -218,7 +218,7 @@ If you encounter issues:
 3. Test locally with production settings
 4. Contact platform support
 
-## 🎯 Post-Deployment
+##  Post-Deployment
 
 After successful deployment:
 1. **Test all features** on the live site
@@ -229,4 +229,4 @@ After successful deployment:
 
 ---
 
-**Your MindCare platform is now live and helping people with mental health support!** 🌟
+**Your MindCare platform is now live and helping people with mental health support!** 

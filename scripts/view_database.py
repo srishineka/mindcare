@@ -20,11 +20,11 @@ from base.models import UserProfile, Institution, MoodEntry
 
 def view_database():
     """View all database contents"""
-    print("🗄️ MindCare Database Contents")
+    print(" MindCare Database Contents")
     print("=" * 50)
     
     # Users
-    print(f"\n👥 USERS ({User.objects.count()} total)")
+    print(f"\n USERS ({User.objects.count()} total)")
     print("-" * 30)
     for user in User.objects.all():
         print(f"ID: {user.id} | Username: {user.username} | Email: {user.email}")
@@ -34,7 +34,7 @@ def view_database():
         print()
     
     # User Profiles
-    print(f"\n👤 USER PROFILES ({UserProfile.objects.count()} total)")
+    print(f"\n USER PROFILES ({UserProfile.objects.count()} total)")
     print("-" * 30)
     for profile in UserProfile.objects.all():
         print(f"ID: {profile.id} | User: {profile.user.username}")
@@ -44,7 +44,7 @@ def view_database():
         print()
     
     # Institutions
-    print(f"\n🏫 INSTITUTIONS ({Institution.objects.count()} total)")
+    print(f"\n INSTITUTIONS ({Institution.objects.count()} total)")
     print("-" * 30)
     for institution in Institution.objects.all():
         print(f"ID: {institution.id} | Name: {institution.name}")
@@ -52,7 +52,7 @@ def view_database():
         print()
     
     # Summary
-    print("\n📊 SUMMARY")
+    print("\n SUMMARY")
     print("-" * 30)
     print(f"Total Users: {User.objects.count()}")
     print(f"Total User Profiles: {UserProfile.objects.count()}")
@@ -63,24 +63,24 @@ def view_database():
 
 def view_specific_data():
     """View specific data with more details"""
-    print("\n🔍 DETAILED VIEW")
+    print("\n DETAILED VIEW")
     print("=" * 50)
     
     # Show admin users
     admin_users = User.objects.filter(is_superuser=True)
     if admin_users:
-        print(f"\n🔑 ADMIN USERS ({admin_users.count()})")
+        print(f"\n ADMIN USERS ({admin_users.count()})")
         for user in admin_users:
             print(f"   {user.username} ({user.email})")
     
     # Show user profiles with roles
     profiles = UserProfile.objects.all()
     if profiles:
-        print(f"\n👤 USER PROFILES BY ROLE")
+        print(f"\n USER PROFILES BY ROLE")
         for profile in profiles:
             print(f"   {profile.user.username}: {profile.role} at {profile.institution.name}")
         
-        print("\n😊 MOOD ENTRIES")
+        print("\n MOOD ENTRIES")
         print("-" * 30)
         mood_entries = MoodEntry.objects.all().order_by('-created_at')
         if mood_entries:
@@ -97,8 +97,8 @@ if __name__ == "__main__":
     try:
         view_database()
         view_specific_data()
-        print("\n✅ Database view completed successfully!")
+        print("\n Database view completed successfully!")
     except Exception as e:
-        print(f"❌ Error viewing database: {e}")
+        print(f" Error viewing database: {e}")
         import traceback
         traceback.print_exc()

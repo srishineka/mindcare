@@ -102,16 +102,16 @@ if ENV_CONFIG.get("DATABASE_URL"):
                 ssl_require=True,
             )
         }
-        logger.info("✅ Using PostgreSQL from DATABASE_URL")
+        logger.info(" Using PostgreSQL from DATABASE_URL")
     except Exception as e:
-        logger.error(f"❌ Failed to parse DATABASE_URL: {e}")
+        logger.error(f" Failed to parse DATABASE_URL: {e}")
         DATABASES = {
             "default": {
                 "ENGINE": "django.db.backends.sqlite3",
                 "NAME": BASE_DIR / "db.sqlite3",
             }
         }
-        logger.info("➡️ Falling back to SQLite")
+        logger.info(" Falling back to SQLite")
 else:
     DATABASES = {
         "default": {
@@ -119,7 +119,7 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
-    logger.info("✅ Using SQLite (no DATABASE_URL found)")
+    logger.info(" Using SQLite (no DATABASE_URL found)")
 
 
 # Password validation

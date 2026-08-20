@@ -9,30 +9,30 @@ import sys
 
 def create_env_file():
     """Create .env file with user input"""
-    print("🚀 Supabase Integration Quick Start")
+    print(" Supabase Integration Quick Start")
     print("=" * 40)
     
-    print("\n📋 You'll need your Supabase project credentials:")
+    print("\n You'll need your Supabase project credentials:")
     print("1. Go to https://supabase.com")
     print("2. Create a new project or select existing one")
     print("3. Go to Settings → API")
     print("4. Copy your Project URL and API keys")
     
-    print("\n🔧 Let's set up your environment variables:")
+    print("\n Let's set up your environment variables:")
     
     supabase_url = input("\nEnter your Supabase Project URL: ").strip()
     if not supabase_url:
-        print("❌ Project URL is required!")
+        print(" Project URL is required!")
         return False
     
     anon_key = input("Enter your Supabase Anon Key: ").strip()
     if not anon_key:
-        print("❌ Anon Key is required!")
+        print(" Anon Key is required!")
         return False
     
     service_key = input("Enter your Supabase Service Role Key: ").strip()
     if not service_key:
-        print("❌ Service Role Key is required!")
+        print(" Service Role Key is required!")
         return False
     
     # Create .env file
@@ -49,15 +49,15 @@ DEBUG=True
     try:
         with open('.env', 'w') as f:
             f.write(env_content)
-        print("\n✅ .env file created successfully!")
+        print("\n .env file created successfully!")
         return True
     except Exception as e:
-        print(f"\n❌ Failed to create .env file: {e}")
+        print(f"\n Failed to create .env file: {e}")
         return False
 
 def update_html_templates():
     """Update HTML templates with Supabase credentials"""
-    print("\n🔧 Updating HTML templates...")
+    print("\n Updating HTML templates...")
     
     # Read .env file to get credentials
     try:
@@ -75,7 +75,7 @@ def update_html_templates():
                 anon_key = line.split('=', 1)[1]
         
         if not supabase_url or not anon_key:
-            print("❌ Could not extract credentials from .env file")
+            print(" Could not extract credentials from .env file")
             return False
         
         # Update login.html
@@ -95,9 +95,9 @@ def update_html_templates():
             with open('templates/login.html', 'w') as f:
                 f.write(login_content)
             
-            print("✅ Updated login.html")
+            print(" Updated login.html")
         except Exception as e:
-            print(f"❌ Failed to update login.html: {e}")
+            print(f" Failed to update login.html: {e}")
             return False
         
         # Update signup.html
@@ -117,20 +117,20 @@ def update_html_templates():
             with open('templates/signup.html', 'w') as f:
                 f.write(signup_content)
             
-            print("✅ Updated signup.html")
+            print(" Updated signup.html")
         except Exception as e:
-            print(f"❌ Failed to update signup.html: {e}")
+            print(f" Failed to update signup.html: {e}")
             return False
         
         return True
         
     except Exception as e:
-        print(f"❌ Failed to update templates: {e}")
+        print(f" Failed to update templates: {e}")
         return False
 
 def run_tests():
     """Run integration tests"""
-    print("\n🧪 Running integration tests...")
+    print("\n Running integration tests...")
     
     try:
         import subprocess
@@ -138,49 +138,49 @@ def run_tests():
                               capture_output=True, text=True)
         
         if result.returncode == 0:
-            print("✅ All tests passed!")
+            print(" All tests passed!")
             return True
         else:
-            print("❌ Some tests failed:")
+            print(" Some tests failed:")
             print(result.stdout)
             return False
     except Exception as e:
-        print(f"❌ Failed to run tests: {e}")
+        print(f" Failed to run tests: {e}")
         return False
 
 def main():
     """Main quick start function"""
-    print("🎯 Supabase Integration Quick Start")
+    print(" Supabase Integration Quick Start")
     print("This script will help you set up Supabase integration quickly.\n")
     
     # Check if .env already exists
     if os.path.exists('.env'):
-        response = input("⚠️  .env file already exists. Overwrite? (y/N): ").strip().lower()
+        response = input("  .env file already exists. Overwrite? (y/N): ").strip().lower()
         if response != 'y':
-            print("❌ Setup cancelled.")
+            print(" Setup cancelled.")
             return
     
     # Step 1: Create .env file
     if not create_env_file():
-        print("❌ Setup failed at environment configuration.")
+        print(" Setup failed at environment configuration.")
         return
     
     # Step 2: Update HTML templates
     if not update_html_templates():
-        print("❌ Setup failed at template updates.")
+        print(" Setup failed at template updates.")
         return
     
     # Step 3: Run tests
     if not run_tests():
-        print("❌ Setup completed but tests failed. Please check your configuration.")
+        print(" Setup completed but tests failed. Please check your configuration.")
         return
     
-    print("\n🎉 Setup completed successfully!")
-    print("\n📝 Next steps:")
+    print("\n Setup completed successfully!")
+    print("\n Next steps:")
     print("1. Run: python manage.py runserver")
     print("2. Visit: http://localhost:8000/admin-student-portal/")
     print("3. Test the signup and login functionality")
-    print("\n📚 For detailed documentation, see: SUPABASE_SETUP_GUIDE.md")
+    print("\n For detailed documentation, see: SUPABASE_SETUP_GUIDE.md")
 
 if __name__ == "__main__":
     main()

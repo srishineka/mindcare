@@ -1,9 +1,9 @@
-# 🎯 How to View Mood Table in Supabase
+#  How to View Mood Table in Supabase
 
 ## **Current Situation:**
 Your mood data is currently stored in a **local SQLite database** (`db.sqlite3`), not in Supabase. That's why you don't see the `base_moodentry` table in Supabase.
 
-## **🔧 Step-by-Step Setup:**
+## ** Step-by-Step Setup:**
 
 ### **Step 1: Get Your Supabase Credentials**
 
@@ -71,7 +71,7 @@ python manage.py dumpdata base.MoodEntry > mood_data.json
 python manage.py loaddata mood_data.json
 ```
 
-## **🎉 After Setup - Viewing Your Mood Table:**
+## ** After Setup - Viewing Your Mood Table:**
 
 ### **Method 1: Supabase Dashboard**
 1. Go to your Supabase project dashboard
@@ -89,9 +89,9 @@ python manage.py loaddata mood_data.json
 ### **Method 3: Your Website's Database Viewer**
 1. Login with `admin@test.com` / `admin123`
 2. Go to **Analytics** → **Database Viewer**
-3. Scroll to **"😊 Mood Entries"** section
+3. Scroll to **" Mood Entries"** section
 
-## **🔍 What You'll See in Supabase:**
+## ** What You'll See in Supabase:**
 
 The `base_moodentry` table will have these columns:
 - `id` - Primary key
@@ -103,7 +103,7 @@ The `base_moodentry` table will have these columns:
 - `created_at` - Timestamp
 - `updated_at` - Last modified
 
-## **🚀 Quick Test:**
+## ** Quick Test:**
 
 After setup, create a test mood entry:
 1. Go to your website
@@ -111,7 +111,7 @@ After setup, create a test mood entry:
 3. Log a mood
 4. Check Supabase Table Editor - you should see the new entry!
 
-## **📊 Benefits of Using Supabase:**
+## ** Benefits of Using Supabase:**
 
 - **Real-time data** - See mood entries instantly
 - **Scalable** - Handles thousands of users
@@ -120,7 +120,7 @@ After setup, create a test mood entry:
 - **API** - Direct database access
 - **Security** - Row-level security
 
-## **🆘 Troubleshooting:**
+## ** Troubleshooting:**
 
 **If you don't see the table:**
 1. Check your `.env` file has correct credentials
@@ -135,4 +135,4 @@ After setup, create a test mood entry:
 
 ---
 
-**Once set up, your mood data will be permanently stored in Supabase and you'll be able to see the `base_moodentry` table in the Table Editor!** 🎉
+**Once set up, your mood data will be permanently stored in Supabase and you'll be able to see the `base_moodentry` table in the Table Editor!** 

@@ -291,15 +291,15 @@ def generate_mental_health_response(user_message, conversation_history=None):
         # Add crisis resources if certain keywords are detected
         crisis_keywords = ['suicide', 'kill myself', 'end it all', 'hurt myself', 'die', 'hopeless', 'worthless', 'not want to live', 'don\'t want to live', 'do not want to live', 'end my life']
         if any(keyword in user_message.lower() for keyword in crisis_keywords):
-            response_text = """🚨 I'm really concerned about what you're sharing. Your safety is the most important thing right now. Please reach out to a crisis counselor immediately or call the mental health helpline at 1800-XXX-XXXX (24/7). You don't have to go through this alone - there are people who want to help you. Your life has value and meaning, even when it doesn't feel that way.
+            response_text = """ I'm really concerned about what you're sharing. Your safety is the most important thing right now. Please reach out to a crisis counselor immediately or call the mental health helpline at 1800-XXX-XXXX (24/7). You don't have to go through this alone - there are people who want to help you. Your life has value and meaning, even when it doesn't feel that way.
 
-🔴 IMMEDIATE SUPPORT:
+ IMMEDIATE SUPPORT:
 • Campus Counsellor: Mon-Fri 9AM-5PM
 • Crisis Helpline: 1800-XXX-XXXX (24/7)
 • Emergency: Call 911 or campus security
 • National Suicide Prevention Lifeline: 988
 
-💡 MINDCARE FEATURES TO HELP:
+ MINDCARE FEATURES TO HELP:
 • **Book Session**: Schedule immediate appointment with campus counselor
 • **Resources Library**: Access crisis support resources and coping strategies"""
             safety_flags.append("crisis_detected")
@@ -307,7 +307,7 @@ def generate_mental_health_response(user_message, conversation_history=None):
             # Add feature recommendations for non-crisis situations
             recommendations = get_feature_recommendations(user_message)
             if recommendations:
-                feature_section = "\n\n💡 MINDCARE FEATURES THAT CAN HELP:\n"
+                feature_section = "\n\n MINDCARE FEATURES THAT CAN HELP:\n"
                 for rec in recommendations:
                     feature_section += f"• **{rec['feature']}**: {rec['description']} - {rec['benefit']}\n"
                 response_text += feature_section

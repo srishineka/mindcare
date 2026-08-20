@@ -1,4 +1,4 @@
-# 🔑 How to Find Your Supabase Credentials
+#  How to Find Your Supabase Credentials
 
 ## **Step-by-Step Visual Guide:**
 
@@ -15,9 +15,9 @@ Supabase Dashboard
 ├── Authentication
 ├── Storage
 ├── Edge Functions
-├── Settings ⚙️  ← Click here
+├── Settings   ← Click here
     ├── General
-    ├── API 🔑  ← Click here
+    ├── API   ← Click here
     ├── Database
     ├── Auth
     └── Storage
@@ -63,7 +63,7 @@ Go to Settings → Database:
 └─────────────────────────────────────────────────────────┘
 ```
 
-## **📝 What to Copy:**
+## ** What to Copy:**
 
 ### **From API Settings:**
 1. **Project URL**: `https://abcdefghijklmnop.supabase.co`
@@ -73,7 +73,7 @@ Go to Settings → Database:
 ### **From Database Settings:**
 4. **Connection string**: `postgresql://postgres:[YOUR-PASSWORD]@db.abcdefghijklmnop.supabase.co:5432/postgres`
 
-## **🔧 Update Your .env File:**
+## ** Update Your .env File:**
 
 ```env
 # Supabase Configuration
@@ -89,14 +89,14 @@ SECRET_KEY=django-insecure-your-secret-key-here
 DEBUG=True
 ```
 
-## **🚨 Important Notes:**
+## ** Important Notes:**
 
 1. **Keep your service_role key secret** - don't share it publicly
 2. **Replace [YOUR-PASSWORD]** with your actual database password
 3. **The anon key is safe** to use in frontend code
 4. **Test your connection** after updating the .env file
 
-## **✅ After Updating .env:**
+## ** After Updating .env:**
 
 1. **Install packages**:
    ```bash
@@ -110,7 +110,7 @@ DEBUG=True
 
 3. **Test mood tracking** - create a mood entry and check Supabase!
 
-## **🆘 If You Can't Find These:**
+## ** If You Can't Find These:**
 
 - **Make sure you're in the right project**
 - **Check you have admin access** to the project
@@ -119,4 +119,4 @@ DEBUG=True
 
 ---
 
-**Once you have these credentials, your mood data will be stored in Supabase and you'll see the `base_moodentry` table!** 🎉
+**Once you have these credentials, your mood data will be stored in Supabase and you'll see the `base_moodentry` table!** 
