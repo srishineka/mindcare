@@ -104,6 +104,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    background: var(--bg-primary);
 }
 
 .message {
@@ -133,7 +134,7 @@
 .message.ai .message-avatar {
     background: var(--accent-subtle);
     color: var(--accent);
-    border: 1px solid rgba(59,130,246,0.2);
+    border: 1px solid var(--accent);
 }
 
 .message.user .message-avatar {
@@ -378,7 +379,7 @@
         <div class="ai-chat-messages" id="chatMessages">
             <div class="welcome-message" id="welcomeMsg">
                 <div class="welcome-icon">
-                    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5ZM3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.58 26.58 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a1.001 1.001 0 0 1-.965.995 28.926 28.926 0 0 1-3.497.023.5.5 0 0 1-.044 0l-.108.5H9a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-1 0V11h-.5a.5.5 0 0 1-.5-.5l-.108-.5a28.927 28.927 0 0 1-3.497-.023A1.001 1.001 0 0 1 3 9.219V8.062Z"/></svg>
+                    <svg viewBox="0 0 16 16" fill="currentColor" style="width:28px;height:28px;"><path d="M8 0a.75.75 0 0 1 .71.507l1.45 4.35 4.35 1.45a.75.75 0 0 1 0 1.386l-4.35 1.45-1.45 4.35a.75.75 0 0 1-1.42 0l-1.45-4.35-4.35-1.45a.75.75 0 0 1 0-1.386l4.35-1.45 1.45-4.35A.75.75 0 0 1 8 0zM3.5 11.5a.5.5 0 0 1 .473.338l.493 1.479 1.479.493a.5.5 0 0 1 0 .948l-1.479.493-.493 1.479a.5.5 0 0 1-.948 0l-.493-1.479-1.479-.493a.5.5 0 0 1 0-.948l1.479-.493.493-1.479a.5.5 0 0 1 .473-.338z"/></svg>
                 </div>
                 <h3 style="font-size:16px; font-weight:700; color:var(--text-primary); margin-bottom:8px;" id="welcomeTitle">MindCare AI Assistant</h3>
                 <p style="font-size:13px; color:var(--text-secondary); max-width:280px; line-height:1.6;" id="welcomeText">I'm here to support your mental wellness journey. Share what's on your mind.</p>
@@ -650,7 +651,7 @@ function newConversation() {
     welcome.className = 'welcome-message';
     welcome.innerHTML = `
         <div class="welcome-icon">
-            <svg viewBox="0 0 16 16" fill="currentColor" style="width:24px;height:24px;color:var(--accent)"><path d="M6 12.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3a.5.5 0 0 1-.5-.5ZM3 8.062C3 6.76 4.235 5.765 5.53 5.886a26.58 26.58 0 0 0 4.94 0C11.765 5.765 13 6.76 13 8.062v1.157a1.001 1.001 0 0 1-.965.995 28.926 28.926 0 0 1-3.497.023.5.5 0 0 1-.044 0l-.108.5H9a.5.5 0 0 1 .5.5v.5a.5.5 0 0 1-1 0V11h-.5a.5.5 0 0 1-.5-.5l-.108-.5a28.927 28.927 0 0 1-3.497-.023A1.001 1.001 0 0 1 3 9.219V8.062Z"/></svg>
+            <svg viewBox="0 0 16 16" fill="currentColor" style="width:28px;height:28px;color:var(--accent)"><path d="M8 0a.75.75 0 0 1 .71.507l1.45 4.35 4.35 1.45a.75.75 0 0 1 0 1.386l-4.35 1.45-1.45 4.35a.75.75 0 0 1-1.42 0l-1.45-4.35-4.35-1.45a.75.75 0 0 1 0-1.386l4.35-1.45 1.45-4.35A.75.75 0 0 1 8 0zM3.5 11.5a.5.5 0 0 1 .473.338l.493 1.479 1.479.493a.5.5 0 0 1 0 .948l-1.479.493-.493 1.479a.5.5 0 0 1-.948 0l-.493-1.479-1.479-.493a.5.5 0 0 1 0-.948l1.479-.493.493-1.479a.5.5 0 0 1 .473-.338z"/></svg>
         </div>
         <h3 style="font-size:16px;font-weight:700;color:var(--text-primary);margin-bottom:8px;" id="welcomeTitle">${UI_CONTENT[currentLanguage].welcomeTitle}</h3>
         <p style="font-size:13px;color:var(--text-secondary);max-width:280px;line-height:1.6;" id="welcomeText">${UI_CONTENT[currentLanguage].welcomeText}</p>`;

@@ -226,7 +226,7 @@
 }
 
 .modal {
-    background: var(--bg-primary);
+    background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     width: 100%;
@@ -234,8 +234,16 @@
     box-shadow: var(--shadow-lg);
 }
 
+[data-theme="light"] .modal-overlay {
+    background: rgba(15, 23, 42, 0.45);
+}
+
 input[type="date"] {
     color-scheme: dark;
+}
+
+[data-theme="light"] input[type="date"] {
+    color-scheme: light;
 }
 
 @media (max-width: 900px) {
@@ -405,7 +413,7 @@ input[type="date"] {
         <div class="card-footer">
             <div id="bookingError" class="alert alert-danger" style="display:none; font-size:12px; padding:10px; margin-bottom:12px;"></div>
             <button class="btn btn-primary" style="width:100%;" onclick="confirmBooking()" id="confirmBtn">
-                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5z"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/></svg>
                 Confirm Booking
             </button>
             <p style="font-size:11px; color:var(--text-muted); margin-top:8px; text-align:center;">Your slot is held as soon as you confirm.</p>

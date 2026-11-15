@@ -209,8 +209,25 @@
 <script>
 let moodChart = null;
 let allEntries = [];
+let currentChartEntries = [];
 
 const moodLabels = { 1:'Very Low', 2:'Low', 3:'Somewhat Low', 4:'Neutral', 5:'Good', 6:'Very Good', 7:'Excellent' };
+
+function getMoodChartColors() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+        accent: isLight ? '#7C6BC4' : '#3B82F6',
+        accentBg: isLight ? 'rgba(124, 107, 196, 0.12)' : 'rgba(59, 130, 246, 0.08)',
+        grid: isLight ? '#E5E7EB' : 'rgba(42, 52, 65, 0.8)',
+        tick: isLight ? '#64748B' : '#94A3B8'
+    };
+}
+
+window.addEventListener('themeChanged', function() {
+    if (currentChartEntries && currentChartEntries.length > 0) {
+        renderChart(currentChartEntries);
+    }
+});
 
 document.addEventListener('DOMContentLoaded', function() {
     fetchMoodHistory();
@@ -275,12 +292,14 @@ async function fetchMoodHistory() {
 }
 
 function renderChart(entries) {
+    currentChartEntries = entries;
     const ctx = document.getElementById('moodTrendChart').getContext('2d');
     const labels = entries.map(e => {
         const d = new Date(e.created_at);
         return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     });
     const values = entries.map(e => e.mood_value);
+    const colors = getMoodChartColors();
 
     if (moodChart) moodChart.destroy();
 
@@ -291,10 +310,10 @@ function renderChart(entries) {
             datasets: [{
                 label: 'Mood',
                 data: values,
-                borderColor: '#3B82F6',
-                backgroundColor: 'rgba(59,130,246,0.08)',
+                borderColor: colors.accent,
+                backgroundColor: colors.accentBg,
                 borderWidth: 2,
-                pointBackgroundColor: '#3B82F6',
+                pointBackgroundColor: colors.accent,
                 pointRadius: 3,
                 pointHoverRadius: 5,
                 fill: true,
@@ -307,12 +326,12 @@ function renderChart(entries) {
             scales: {
                 y: {
                     min: 1, max: 7,
-                    grid: { color: 'rgba(42,52,65,0.8)' },
-                    ticks: { color: '#64748B', stepSize: 1, font: { size: 11 } }
+                    grid: { color: colors.grid },
+                    ticks: { color: colors.tick, stepSize: 1, font: { size: 11 } }
                 },
                 x: {
                     grid: { display: false },
-                    ticks: { color: '#64748B', font: { size: 11 }, maxTicksLimit: 8 }
+                    ticks: { color: colors.tick, font: { size: 11 }, maxTicksLimit: 8 }
                 }
             }
         }

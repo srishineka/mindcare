@@ -12,11 +12,45 @@ let notifications = [
 
 // ── DOM Ready ────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
+    initTheme();
     initSidebar();
     initNotifications();
     initMobileMenu();
     setActiveNavLink();
 });
+
+// ── Theme Management ─────────────────────────────────────────
+function getTheme() {
+    return document.documentElement.getAttribute('data-theme') || localStorage.getItem('mindcare_theme') || 'dark';
+}
+
+function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('mindcare_theme', theme);
+    updateThemeToggleUI(theme);
+    window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: theme } }));
+}
+
+function toggleTheme() {
+    const currentTheme = getTheme();
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+}
+
+function updateThemeToggleUI(theme) {
+    const toggleBtns = document.querySelectorAll('.theme-toggle-btn');
+    toggleBtns.forEach(btn => {
+        const title = theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+        btn.setAttribute('title', title);
+        btn.setAttribute('aria-label', title);
+    });
+}
+
+function initTheme() {
+    const savedTheme = localStorage.getItem('mindcare_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    updateThemeToggleUI(savedTheme);
+}
 
 // ── Sidebar ──────────────────────────────────────────────────
 function toggleSidebar() {
