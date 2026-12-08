@@ -187,6 +187,78 @@
     </div>
 </div>
 
+{% if user_role == 'student' %}
+<!-- Motivational Carousel -->
+<section class="motivational-carousel-section" aria-label="Daily motivational reminders">
+    <div class="carousel-card" id="motivationalCarousel" role="region" aria-roledescription="carousel" aria-label="Motivational quotes">
+        <div class="carousel-viewport">
+            <div class="carousel-slide is-active" aria-hidden="false">
+                <img class="carousel-img" src="{% static 'images/carousal/1.png' %}" alt="Daily reminder: Good things are coming." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/2.png' %}" alt="Daily reminder: The best is yet to come." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/3.png' %}" alt="Daily reminder: Keep going, your breakthrough is near." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/4.png' %}" alt="Daily reminder: Be the energy you want to attract." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/5.png' %}" alt="Daily reminder: Stop worrying about things you can't control." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/6.png' %}" alt="Daily reminder: What you are not changing is what you are choosing." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/7.png' %}" alt="Daily reminder: Be addicted to bettering yourself." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/8.png' %}" alt="Daily reminder: But first love yourself." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/9.png' %}" alt="Daily reminder: Act like you already manifested it." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/10.png' %}" alt="Daily reminder: Excuses crossed out, Let's do it." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/11.png' %}" alt="Daily reminder: Don't expect to see a change if you don't make one." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/12.png' %}" alt="Daily reminder: Keep learning, keep improving, keep growing, keep going." decoding="async">
+            </div>
+            <div class="carousel-slide" aria-hidden="true">
+                <img class="carousel-img" data-src="{% static 'images/carousal/13.png' %}" alt="Daily reminder: Work hard for your dream, no one else will." decoding="async">
+            </div>
+        </div>
+        <div class="carousel-controls">
+            <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Previous motivational slide">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/></svg>
+            </button>
+            <div class="carousel-dots" role="tablist" aria-label="Choose a motivational slide">
+                <button type="button" class="carousel-dot is-active" role="tab" aria-label="Slide 1 of 13" aria-selected="true" aria-current="true"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 2 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 3 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 4 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 5 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 6 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 7 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 8 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 9 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 10 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 11 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 12 of 13" aria-selected="false" aria-current="false"></button>
+                <button type="button" class="carousel-dot" role="tab" aria-label="Slide 13 of 13" aria-selected="false" aria-current="false"></button>
+            </div>
+            <button type="button" class="carousel-arrow" data-carousel-next aria-label="Next motivational slide">
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
 <!-- KPI Stat Cards -->
 <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 24px;">
     <div class="stat-card">

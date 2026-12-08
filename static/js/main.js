@@ -5,9 +5,9 @@
 
 // ── Notifications data ──────────────────────────────────────
 let notifications = [
-    { id: 1, type: 'info',    title: 'Welcome to MindCare', message: 'Your wellness platform is ready.', time: '5m ago', read: false },
-    { id: 2, type: 'success', title: 'Session Confirmed',   message: 'Your session is set for tomorrow at 2 PM.', time: '1h ago', read: false },
-    { id: 3, type: 'warning', title: 'Check-in Reminder',   message: "Don't forget your daily mood check-in.", time: '3h ago', read: false },
+    { id: 1, type: 'info', title: 'Welcome to MindCare', message: 'Your wellness platform is ready.', time: '5m ago', read: false },
+    { id: 2, type: 'success', title: 'Session Confirmed', message: 'Your session is set for tomorrow at 2 PM.', time: '1h ago', read: false },
+    { id: 3, type: 'warning', title: 'Check-in Reminder', message: "Don't forget your daily mood check-in.", time: '3h ago', read: false },
 ];
 
 // ── DOM Ready ────────────────────────────────────────────────
@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initNotifications();
     initMobileMenu();
     setActiveNavLink();
+    initMotivationalCarousel();
 });
 
 // ── Theme Management ─────────────────────────────────────────
@@ -164,7 +165,7 @@ function renderNotifications() {
 
 function getNotifIcon(type) {
     const icons = {
-        info:    `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>`,
+        info: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>`,
         success: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>`,
         warning: `<svg viewBox="0 0 16 16" fill="currentColor"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995z"/></svg>`,
     };
@@ -211,4 +212,162 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.appendChild(document.createTextNode(text || ''));
     return div.innerHTML;
+}
+
+// ── Motivational Carousel ────────────────────────────────────
+function initMotivationalCarousel() {
+    const carousel = document.getElementById('motivationalCarousel');
+    if (!carousel) return;
+
+    const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+    const dots = Array.from(carousel.querySelectorAll('.carousel-dot'));
+    const prevBtn = carousel.querySelector('[data-carousel-prev]');
+    const nextBtn = carousel.querySelector('[data-carousel-next]');
+    const total = slides.length;
+    if (total === 0) return;
+
+    const AUTOPLAY_MS = 6000;
+    const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+    let currentIndex = 0;
+    let autoplayTimer = null;
+    let isHovered = false;
+    let isFocused = false;
+
+    function loadImage(index) {
+        const idx = ((index % total) + total) % total;
+        const img = slides[idx].querySelector('img[data-src]');
+        if (!img) return;
+        const currentSrc = img.getAttribute('src');
+        const brokenAfterLoad = currentSrc && img.complete && img.naturalWidth === 0;
+        if (!currentSrc || brokenAfterLoad) {
+            const targetSrc = img.getAttribute('data-src');
+            img.setAttribute('src', brokenAfterLoad ? targetSrc + '?retry=' + Date.now() : targetSrc);
+        }
+    }
+
+    function preloadAdjacent(index) {
+        loadImage(index);
+        loadImage(index + 1);
+        loadImage(index - 1);
+    }
+
+    function showSlide(targetIndex) {
+        const nextIndex = ((targetIndex % total) + total) % total;
+        loadImage(nextIndex);
+
+        slides.forEach((slide, idx) => {
+            const active = idx === nextIndex;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+
+        dots.forEach((dot, idx) => {
+            const active = idx === nextIndex;
+            dot.classList.toggle('is-active', active);
+            dot.setAttribute('aria-selected', active ? 'true' : 'false');
+            dot.setAttribute('aria-current', active ? 'true' : 'false');
+        });
+
+        currentIndex = nextIndex;
+        preloadAdjacent(currentIndex);
+    }
+
+    function stopAutoplay() {
+        if (autoplayTimer !== null) {
+            clearInterval(autoplayTimer);
+            autoplayTimer = null;
+        }
+    }
+
+    function shouldAutoplay() {
+        const reducedMotion = motionQuery ? motionQuery.matches : false;
+        return !isHovered && !isFocused && !document.hidden && !reducedMotion && total > 1;
+    }
+
+    function startAutoplay() {
+        stopAutoplay();
+        if (!shouldAutoplay()) return;
+        autoplayTimer = setInterval(() => {
+            showSlide(currentIndex + 1);
+        }, AUTOPLAY_MS);
+    }
+
+    function goManual(targetIndex) {
+        showSlide(targetIndex);
+        startAutoplay();
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => goManual(currentIndex - 1));
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => goManual(currentIndex + 1));
+    }
+
+    dots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => goManual(idx));
+    });
+
+    carousel.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goManual(currentIndex - 1);
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            goManual(currentIndex + 1);
+        }
+    });
+
+    carousel.addEventListener('mouseenter', () => {
+        isHovered = true;
+        stopAutoplay();
+    });
+
+    carousel.addEventListener('mouseleave', () => {
+        isHovered = false;
+        startAutoplay();
+    });
+
+    carousel.addEventListener('focusin', () => {
+        isFocused = true;
+        stopAutoplay();
+    });
+
+    carousel.addEventListener('focusout', (e) => {
+        if (!e.relatedTarget || !carousel.contains(e.relatedTarget)) {
+            isFocused = false;
+            startAutoplay();
+        }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            stopAutoplay();
+        } else {
+            startAutoplay();
+        }
+    });
+
+    if (motionQuery && motionQuery.addEventListener) {
+        motionQuery.addEventListener('change', () => {
+            if (motionQuery.matches) {
+                stopAutoplay();
+            } else {
+                startAutoplay();
+            }
+        });
+    }
+
+    const firstImg = slides[0].querySelector('img');
+    const triggerInitialPreload = () => preloadAdjacent(0);
+    if (firstImg && !firstImg.complete) {
+        firstImg.addEventListener('load', triggerInitialPreload, { once: true });
+        firstImg.addEventListener('error', triggerInitialPreload, { once: true });
+    } else {
+        triggerInitialPreload();
+    }
+
+    startAutoplay();
 }
