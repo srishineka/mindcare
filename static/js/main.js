@@ -227,12 +227,12 @@ function initMotivationalCarousel() {
     if (total === 0) return;
 
     const AUTOPLAY_MS = 6000;
-    const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
     let currentIndex = 0;
     let autoplayTimer = null;
     let isHovered = false;
-    let isFocused = false;
+    let isKeyboardFocused = false;
+    let isPointerDown = false;
 
     function loadImage(index) {
         const idx = ((index % total) + total) % total;
@@ -281,8 +281,7 @@ function initMotivationalCarousel() {
     }
 
     function shouldAutoplay() {
-        const reducedMotion = motionQuery ? motionQuery.matches : false;
-        return !isHovered && !isFocused && !document.hidden && !reducedMotion && total > 1;
+        return !isHovered && !isKeyboardFocused && !document.hidden && total > 1;
     }
 
     function startAutoplay() {
@@ -330,14 +329,29 @@ function initMotivationalCarousel() {
         startAutoplay();
     });
 
-    carousel.addEventListener('focusin', () => {
-        isFocused = true;
-        stopAutoplay();
+    carousel.addEventListener('pointerdown', () => {
+        isPointerDown = true;
+        setTimeout(() => { isPointerDown = false; }, 0);
+    });
+
+    carousel.addEventListener('focusin', (e) => {
+        let focusVisible = false;
+        try {
+            focusVisible = !!(e.target && typeof e.target.matches === 'function' && e.target.matches(':focus-visible'));
+        } catch (err) {
+            focusVisible = false;
+        }
+        const wasPointer = isPointerDown;
+        isPointerDown = false;
+        if (focusVisible || !wasPointer) {
+            isKeyboardFocused = true;
+            stopAutoplay();
+        }
     });
 
     carousel.addEventListener('focusout', (e) => {
         if (!e.relatedTarget || !carousel.contains(e.relatedTarget)) {
-            isFocused = false;
+            isKeyboardFocused = false;
             startAutoplay();
         }
     });
@@ -349,16 +363,6 @@ function initMotivationalCarousel() {
             startAutoplay();
         }
     });
-
-    if (motionQuery && motionQuery.addEventListener) {
-        motionQuery.addEventListener('change', () => {
-            if (motionQuery.matches) {
-                stopAutoplay();
-            } else {
-                startAutoplay();
-            }
-        });
-    }
 
     const firstImg = slides[0].querySelector('img');
     const triggerInitialPreload = () => preloadAdjacent(0);
